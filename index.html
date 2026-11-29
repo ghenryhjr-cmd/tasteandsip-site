@@ -20,7 +20,13 @@
 <h1>See the actual menu and prices before you go.</h1>
 <p class="sub">Taste &amp; Sip shows you Charlotte's happy hours, specials, patios, live music and events, with the real menu items and prices, so you know what you're walking into.</p>
 <div class="stores"><span class="btn-gold disabled" role="button" aria-disabled="true">App Store <span class="gold">— coming soon</span></span><span class="btn-gold disabled" role="button" aria-disabled="true">Google Play <span class="gold">— coming soon</span></span></div>
-<a class="link small" href="mailto:support@tasteandsip.co?subject=Notify%20me%20when%20Taste%20%26%20Sip%20launches">Get notified when it launches</a>
+<form id="notify" class="notify" novalidate>
+<label for="notify-email" class="notify-label">Get notified when it launches</label>
+<div class="notify-row"><input id="notify-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required maxlength="254"><button type="submit" class="btn-gold">Notify me</button></div>
+<input type="text" name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<p class="notify-fine">We'll email you once when Taste &amp; Sip is in the app stores. No spam. <a class="link" href="/privacy/">Privacy</a></p>
+<p class="notify-msg" role="status" aria-live="polite"></p>
+</form>
 </section>
 <div class="gold-rule"></div>
 <section class="block"><h2 class="eyebrow">What you'll find</h2><div class="tiles">
@@ -30,7 +36,29 @@
 <figure class="quote"><blockquote>"We're a Charlotte couple who got tired of guessing what a happy hour actually includes. So we built the app we wanted: the real menu, the real prices, and the places worth going back to."</blockquote><figcaption>— George &amp; Tina</figcaption></figure></section>
 <section class="venues"><div><h2>Own a restaurant or bar in Charlotte?</h2><p>Your venue may already be on Taste &amp; Sip. Claim your page to update your specials, hours and photos.</p></div>
 <a class="btn-gold" href="mailto:support@tasteandsip.co?subject=Claim%20my%20venue">Claim your venue</a></section>
-</div></main>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('notify'); if(!f) return;
+  var URL='https://ywfwnuwyhdvydqndshyx.supabase.co/rest/v1/launch_waitlist';
+  var KEY='sb_publishable_JVHYxHqZRxKyR8IriKdfSg_5_eg0YsA';
+  var msg=f.querySelector('.notify-msg'), btn=f.querySelector('button'), input=f.querySelector('#notify-email');
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(f.company.value){ return; }
+    var email=(input.value||'').trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent='Please enter a valid email address.'; msg.className='notify-msg err'; input.focus(); return; }
+    btn.disabled=true; btn.textContent='Adding...'; msg.textContent=''; msg.className='notify-msg';
+    fetch(URL,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({email:email,source:'website'})})
+      .then(function(r){
+        if(r.ok||r.status===409){ f.querySelector('.notify-row').style.display='none'; msg.textContent=(r.status===409?"You're already on the list. ":"You're on the list! ")+"We'll email "+email+" as soon as Taste & Sip is ready to download."; msg.className='notify-msg ok'; }
+        else { throw new Error(r.status); }
+      })
+      .catch(function(){ msg.textContent='Something went wrong. Please try again, or email support@tasteandsip.co.'; msg.className='notify-msg err'; btn.disabled=false; btn.textContent='Notify me'; });
+  });
+})();
+</script>
+</main>
 <footer class="site-footer"><div class="wrap">
 <div class="row"><a href="https://instagram.com/tasteandsipclt" target="_blank" rel="noopener noreferrer">Instagram @tasteandsipclt</a><a href="https://www.tiktok.com/@tastensipclt" target="_blank" rel="noopener noreferrer">TikTok @TastenSipCLT</a></div>
 <nav class="row" aria-label="Footer"><a href="/privacy/">Privacy</a><span class="dot">·</span><a href="/terms/">Terms</a><span class="dot">·</span><a href="/support/">Support</a><span class="dot">·</span><a href="/delete-account/">Delete account</a></nav>
