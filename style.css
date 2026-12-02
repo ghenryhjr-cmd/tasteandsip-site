@@ -79,3 +79,5 @@ a{color:inherit;text-decoration:none}
 .notify-msg.ok{color:var(--lilac)}
 .notify-msg.err{color:oklch(0.75 0.13 30)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+.open-app{margin:0 0 14px}
